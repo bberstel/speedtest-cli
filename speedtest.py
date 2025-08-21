@@ -1733,6 +1733,10 @@ def parse_args():
                         help='Suppress verbose output, only show basic '
                              'information in JSON format. Speeds listed in '
                              'bit/s and not affected by --bytes')
+    parser.add_argument('--dict', action='store_true', default=False,
+                        help='Suppress all output, "shell()" only returns basic '
+                             'information as a Python dictionary. Speeds listed in '
+                             'bit/s and not affected by --bytes')
     parser.add_argument('--list', action='store_true',
                         help='Display a list of speedtest.net servers '
                              'sorted by distance')
@@ -1840,12 +1844,12 @@ def shell():
     if debug:
         DEBUG = True
 
-    if args.simple or args.csv or args.json:
+    if args.simple or args.csv or args.json or args.dict:
         quiet = True
     else:
         quiet = False
 
-    if args.csv or args.json:
+    if args.csv or args.json or args.dict:
         machine_format = True
     else:
         machine_format = False
@@ -1965,6 +1969,8 @@ def shell():
         printer(results.csv(delimiter=args.csv_delimiter))
     elif args.json:
         printer(results.json())
+    elif args.dict:
+        return results.dict()
 
     if args.share and not machine_format:
         printer('Share results: %s' % results.share())
@@ -1972,9 +1978,10 @@ def shell():
 
 def main():
     try:
-        shell()
+        return shell()
     except KeyboardInterrupt:
         printer('\nCancelling...', error=True)
+        return None
     except (SpeedtestException, SystemExit):
         e = get_exception()
         # Ignore a successful exit, or argparse exit
